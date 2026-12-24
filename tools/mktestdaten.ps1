@@ -27,7 +27,10 @@ $Ziel = (Resolve-Path $Ziel).Path
 if (-not (Get-Command cl.exe -ErrorAction SilentlyContinue)) {
     $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
     if (-not (Test-Path $vswhere)) { throw "Weder cl.exe im Pfad noch vswhere.exe gefunden." }
-    $vs = & $vswhere -latest -property installationPath
+    # -products *: ohne das übergeht vswhere die Build Tools und findet nur die
+    # vollen Ausgaben von Visual Studio.
+    $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+    if (-not $vs) { throw "Keine Visual-Studio-Installation mit C++-Werkzeugen gefunden." }
     $vcvars = Join-Path $vs "VC\Auxiliary\Build\vcvars64.bat"
     if (-not (Test-Path $vcvars)) { throw "vcvars64.bat nicht gefunden unter $vs" }
     cmd /c "call `"$vcvars`" >nul 2>&1 && set" |
@@ -75,14 +78,14 @@ Write-Output "== mkgrund.ps1 =="
 #   dreh2..5, dreh7, dreh8   alle acht EXIF-Orientierungen. Gebraucht werden
 #                            dreh1 als Vergleichsstück und dreh6 als der Fall,
 #                            der hochkant erscheinen muss.
-#   groß_a.gif, groß_b.gif zwei 13,6-MB-GIFs beidseits der Zwischenspeicher-
+#   gross_a.gif, gross_b.gif zwei 13,6-MB-GIFs beidseits der Zwischenspeicher-
 #                            grenze (PLAN.md, Abschnitt 5). Sie gehören zu
 #                            einer Speichermessung, nicht zur Anzeigeprüfung,
 #                            und wären 40 MB im Arbeitsbaum.
 #
 # Wer sie braucht, ruft den jeweiligen Erzeuger einzeln auf.
 $weg = @(2,3,4,5,7,8 | ForEach-Object { Join-Path $Ziel "dreh$_.jpg" }) +
-       @("groß_a.gif", "groß_b.gif" | ForEach-Object { Join-Path $Ziel $_ })
+       @("gross_a.gif", "gross_b.gif" | ForEach-Object { Join-Path $Ziel $_ })
 $weg = $weg | Where-Object { Test-Path $_ }
 if ($weg) {
     $weg | Remove-Item -Force

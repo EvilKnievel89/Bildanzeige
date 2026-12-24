@@ -62,7 +62,11 @@ if (-not $pruefungen) { throw "Keine der genannten Prüfungen gefunden." }
 if (-not (Get-Command cl.exe -ErrorAction SilentlyContinue)) {
     $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
     if (-not (Test-Path $vswhere)) { throw "Weder cl.exe im Pfad noch vswhere.exe gefunden." }
-    $vcvars = Join-Path (& $vswhere -latest -property installationPath) "VC\Auxiliary\Build\vcvars64.bat"
+    # -products *: ohne das übergeht vswhere die Build Tools und findet nur die
+    # vollen Ausgaben von Visual Studio.
+    $vs = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+    if (-not $vs) { throw "Keine Visual-Studio-Installation mit C++-Werkzeugen gefunden." }
+    $vcvars = Join-Path $vs "VC\Auxiliary\Build\vcvars64.bat"
     cmd /c "call `"$vcvars`" >nul 2>&1 && set" |
         ForEach-Object { if ($_ -match '^([^=]+)=(.*)$') { Set-Item -Path "env:$($matches[1])" -Value $matches[2] } }
 }
