@@ -43,12 +43,16 @@ $pruefungen = @(
     @{ Name = "brechen";      Frage = "Was nimmt WIC wirklich nicht mehr an?";
        Args = @("$testdata\gross.png", "$testdata\dreh1.jpg") },
 
-    # Die einzige Prüfung, die Quellen der Anwendung mitübersetzt: gerechnet
-    # werden soll mit genau der Funktion, die auch druckt, nicht mit einer
-    # nachgebauten. Sie legt PDFs an und braucht deshalb ein Arbeitsverzeichnis.
+    # Die letzten beiden übersetzen Quellen der Anwendung mit: gelesen und
+    # gerechnet werden soll mit genau den Funktionen, die auch anzeigen und
+    # drucken, nicht mit nachgebauten. drucken legt PDFs an und braucht deshalb
+    # ein Arbeitsverzeichnis.
+    @{ Name = "tga";          Frage = "Liest der eigene Targa-Decoder richtig?"; Args = @()
+       Quellen = @("TgaDecoder.cpp")
+       Libs = @("shlwapi.lib") },
     @{ Name = "drucken";      Frage = "Was kommt beim Drucken heraus?";
        Args = @("$testdata\gross.png", "$testdata\klein.png", "$testdata\mehrseitig.tif")
-       Quellen = @("Printer.cpp", "ImageDocument.cpp", "Common.cpp")
+       Quellen = @("Printer.cpp", "ImageDocument.cpp", "TgaDecoder.cpp", "Common.cpp")
        Libs = @("comdlg32.lib", "winspool.lib", "gdi32.lib", "user32.lib", "shlwapi.lib") }
 )
 

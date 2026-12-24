@@ -7,6 +7,8 @@
 
 #include "ImageDocument.h"
 
+#include "TgaDecoder.h"
+
 #include <shlwapi.h>
 
 #include <cwctype>
@@ -118,8 +120,7 @@ bool ImageDocument::Open(IWICImagingFactory* factory, const std::wstring& path, 
     Close();
 
     ComPtr<IWICBitmapDecoder> decoder;
-    HRESULT hr = factory->CreateDecoderFromFilename(
-        path.c_str(), nullptr, GENERIC_READ, WICDecodeMetadataCacheOnDemand, &decoder);
+    HRESULT hr = OpenDecoder(factory, path, &decoder);
     if (FAILED(hr))
     {
         error = L"Datei konnte nicht geöffnet werden.\n\n";

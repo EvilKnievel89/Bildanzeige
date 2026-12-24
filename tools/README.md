@@ -22,7 +22,7 @@ im Kopf des jeweiligen Erzeugers.
 tools\mktestdaten.ps1
 ```
 
-Das genügt: übersetzt die vier C++-Erzeuger nach `%TEMP%`, ruft sie samt der
+Das genügt: übersetzt die fünf C++-Erzeuger nach `%TEMP%`, ruft sie samt der
 beiden PowerShell-Skripte auf und räumt hinterher auf. Mit `-Ziel <Ordner>`
 geht es woandershin, etwa zum Vergleich mit dem Bestand. MSVC muss nicht schon
 eingerichtet sein — das Skript sucht die Installation selbst (`vswhere`).
@@ -35,9 +35,12 @@ eingerichtet sein — das Skript sucht die Installation selbst (`vswhere`).
 | [mkordner.cpp](mkordner.cpp) | `ordner/Bild1.png`, `Bild2.png`, `Bild10.png`, `dreh1..8.jpg` |
 | [mkgrenzen.cpp](mkgrenzen.cpp) | `riesig.jpg`, `ueberbreit.png`, `kaputt.png` |
 | [mklangsam.cpp](mklangsam.cpp) | `langsam.png` |
+| [mktga.cpp](mktga.cpp) | `farben.tga`, `alpha.tga` |
 
 Die TIFFs entstehen über GDI+, alles andere über WIC — also über denselben
-Weg, den die Anwendung zum Lesen nimmt. Jeder C++-Erzeuger liest hinterher
+Weg, den die Anwendung zum Lesen nimmt. Ausgenommen sind die Targas: WIC kennt
+das Format nicht, `mktga.cpp` schreibt die Bytes von Hand, und ob sie richtig
+gelesen werden, prüft `pruefungen/tga.cpp`. Jeder andere C++-Erzeuger liest hinterher
 zurück, was er geschrieben hat, und gibt Maße, Seitenzahl, Verzögerungen und
 EXIF-Orientierung aus. Eine Datei, die schon beim Zurücklesen nicht stimmt,
 taugt als Prüfstück nichts.
@@ -54,7 +57,7 @@ hat. Wer es braucht, ruft den Erzeuger einzeln auf.
 
 ## Wie genau ist „reproduzierbar"?
 
-Neu erzeugt und Byte für Byte gegen den Bestand gehalten: **15 der 18 Dateien
+Neu erzeugt und Byte für Byte gegen den Bestand gehalten: **17 der 20 Dateien
 sind identisch**. Die Encoder von WIC und GDI+ arbeiten also deterministisch,
 und die Erzeuger sind wirklich die Herkunft dieser Dateien, nicht bloß etwas
 Ähnliches.

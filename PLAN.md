@@ -47,6 +47,10 @@ die Windows als „Microsoft Webp Decoder" führt. Fehlt das Paket, bleibt der
 Eintrag stehen und erst das Erzeugen scheitert. Auf dieser Maschine ist JPEG XL
 genau dieser Fall — siehe Abschnitt 7, „Angemeldet ist nicht vorhanden".
 
+Nicht in der Liste steht **Targa** (`.tga`): dafür gibt es keinen Decoder,
+weder in Windows noch im Store. Die Anwendung bringt einen eigenen mit —
+Abschnitt 3, `TgaDecoder`.
+
 ## 2. Bedienoberfläche
 
 ```
@@ -174,6 +178,7 @@ src/
   main.cpp             wWinMain, COM-Init, Kommandozeile
   MainWindow.*         Fensterklasse, Message-Loop, Hotkeys, Drag&Drop
   ImageDocument.*      WIC: Datei öffnen, Frames, EXIF-Orientierung
+  TgaDecoder.*         Targa lesen, das WIC nicht kennt; öffnet alle Dateien
   FolderNavigator.*    Ordner scannen, natürlich sortieren, vor/zurück
   GifAnimator.*        Frame-Komposition, Disposal, Timing, Loop-Zähler
   ViewState.*          Zoom, Pan, Rotation, Fit-Modus
@@ -204,6 +209,7 @@ tools/
   mkordner.cpp         ordner/Bild*.png, dreh1..8.jpg
   mkgrenzen.cpp        riesig.jpg, ueberbreit.png, kaputt.png
   mklangsam.cpp        langsam.png
+  mktga.cpp            farben.tga, alpha.tga
   pruefungen/
     pruefen.ps1        übersetzt und startet alle Prüfprogramme
     umgebung.cpp       sind Direct2D und WIC da?             Abschnitt 1
@@ -212,14 +218,15 @@ tools/
     gifdaten.cpp       was steht in einem GIF, welcher Typ?  Abschnitt 5
     ablegen.cpp        hält die Pfadentnahme aus HDROP?      Abschnitt 6
     brechen.cpp        was nimmt WIC nicht mehr an?          Abschnitt 7
+    tga.cpp            liest der eigene Decoder richtig?     Abschnitt 3
     drucken.cpp        was kommt beim Drucken heraus?        Abschnitt 9
 ```
 
-`drucken.cpp` ist die einzige Prüfung, die Quellen der Anwendung mitübersetzt
-(`Printer.cpp`, `ImageDocument.cpp`, `Common.cpp`). Sie soll mit genau der
-Funktion rechnen, die auch druckt, nicht mit einer nachgebauten — bei einem
-Weg, den man nicht ohne Drucker nachrechnen kann, wäre eine zweite Fassung der
-Rechnung wertlos.
+`tga.cpp` und `drucken.cpp` übersetzen Quellen der Anwendung mit
+(`TgaDecoder.cpp`; `Printer.cpp`, `ImageDocument.cpp`, `TgaDecoder.cpp`,
+`Common.cpp`). Sie sollen mit genau der Funktion rechnen, die auch anzeigt und
+druckt, nicht mit einer nachgebauten — bei einem Weg, den man nicht ohne Drucker
+nachrechnen kann, wäre eine zweite Fassung der Rechnung wertlos.
 
 Die Programme unter `pruefungen/` gehören nicht zur Anwendung. Sie sind der
 Beleg für die Zahlen in diesem Dokument: jede beantwortet eine Frage, und wer
@@ -227,7 +234,7 @@ der Antwort nicht traut, lässt sie laufen — siehe
 [tools/pruefungen/README.md](tools/pruefungen/README.md).
 
 Kein Prüfbild ist von Hand gemalt: jedes hat einen Zweck, und der steht im Kopf
-seines Erzeugers. Neu erzeugt und Byte für Byte verglichen sind 15 der 18
+seines Erzeugers. Neu erzeugt und Byte für Byte verglichen sind 17 der 20
 Dateien identisch — die Encoder arbeiten deterministisch, die Werkzeuge sind
 also die tatsächliche Herkunft. Die drei Ausnahmen stehen in
 [tools/README.md](tools/README.md).
@@ -261,6 +268,24 @@ nach. `GetFrameCount()` liefert die Seitenzahl. Jeder Frame läuft durch einen
 1 bpp (CCITT G4) sind und Direct2D die nicht direkt annimmt. Die
 EXIF-Orientierung wird über den Metadata-Reader gelesen und als Startdrehung
 gesetzt — siehe Abschnitt 6.
+
+**`TgaDecoder`** liest Targa und gibt sich nach außen als gewöhnlicher
+`IWICBitmapDecoder` aus; Umwandeln, Verkleinern und Drucken merken von dem
+Unterschied nichts. `OpenDecoder` ist der eine Weg, auf dem UI-Thread und
+Hintergrund-Thread Dateien öffnen. Drei Dinge sind daran nicht offensichtlich:
+
+- **Bei `.tga` kommt der eigene Decoder vor WIC**, nicht erst nach dessen
+  Fehlschlag. Ein gewöhnliches Targa beginnt mit `00 00 02 00`, und das ist die
+  Signatur eines Mauszeigers (`.cur`): WIC meldet nicht „unbekannt", sondern
+  „beschädigt" (0x88982F60). Passt der Kopf nicht zu einem Targa, geht die
+  Datei doch an WIC — ein nur falsch benanntes PNG wird also weiter angezeigt.
+- **Der vierte Kanal gilt nur, wenn die Datei es sagt**, im Dateikopf oder in
+  der Erweiterung von Targa 2.0. Viele Programme schreiben 32 Bit und lassen
+  das vierte Byte auf Null; als Alpha genommen ergäbe das ein leeres Fenster.
+  Aus demselben Grund gilt ein durchweg durchsichtiges Bild als undurchsichtig.
+- **Dekodiert wird erst, wenn jemand Pixel verlangt.** Im UI-Thread wird nur
+  der Kopf gelesen, die Arbeit fällt im Hintergrund-Thread an. Die Grenze von
+  250 Megapixeln hält der Decoder auch selbst ein.
 
 **`FolderNavigator`** sortiert mit `StrCmpLogicalW` (shlwapi), damit `Bild2` vor
 `Bild10` steht — die naive lexikografische Sortierung ist hier ein sichtbarer
@@ -465,7 +490,8 @@ tatsächlich registrierten Decodern: `CreateComponentEnumerator(WICDecoder, …)
 und `IWICBitmapCodecInfo::GetFileExtensions`. Ist auf einem Rechner HEIF oder
 ein Raw-Format nachinstalliert, steht es damit von selbst in der Liste, ohne
 dass am Programm etwas zu ändern wäre. Schlägt die Aufzählung fehl, greift eine
-kleine Notliste der immer vorhandenen Formate.
+kleine Notliste der immer vorhandenen Formate. Fest dazu kommt allein `.tga`,
+das die Anwendung selbst liest und das deshalb kein Decoder meldet.
 
 Die Liste ist eine **Momentaufnahme**. Sie bei jedem Bildwechsel neu einzulesen
 wäre bei einem Ordner mit mehreren tausend Dateien spürbar, und während man
@@ -1218,9 +1244,10 @@ wer es nicht liest, sucht den Grund sonst vergebens im eigenen Zweig.
 
 ### Welche Endungen zur Wahl stehen
 
-Sechzehn, in zwei Gruppen. Elf dekodiert jede Windows-Installation von sich
-aus — `.bmp`, `.dib`, `.gif`, `.ico`, `.jfif`, `.jpe`, `.jpeg`, `.jpg`,
-`.png`, `.tif`, `.tiff`, dieselben, die `FolderNavigator` als Notnagel führt.
+Siebzehn, in zwei Gruppen. Zwölf sind immer vorhanden: elf dekodiert jede
+Windows-Installation von sich aus — `.bmp`, `.dib`, `.gif`, `.ico`, `.jfif`,
+`.jpe`, `.jpeg`, `.jpg`, `.png`, `.tif`, `.tiff`, dieselben, die
+`FolderNavigator` als Notnagel führt —, `.tga` liest die Anwendung selbst.
 Fünf kommen aus einer Erweiterung des Microsoft Store: `.avif`, `.heic`,
 `.heif`, `.jxl`, `.webp`.
 

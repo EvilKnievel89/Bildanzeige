@@ -7,6 +7,8 @@
 
 #include "DecodeWorker.h"
 
+#include "TgaDecoder.h"
+
 #include <algorithm>
 
 namespace
@@ -29,8 +31,7 @@ namespace
         }
 
         ComPtr<IWICBitmapDecoder> decoder;
-        HRESULT hr = factory->CreateDecoderFromFilename(
-            path.c_str(), nullptr, GENERIC_READ, WICDecodeMetadataCacheOnDemand, &decoder);
+        HRESULT hr = OpenDecoder(factory, path, &decoder);
         if (FAILED(hr))
         {
             result.error = L"Datei konnte nicht geöffnet werden.\n\n" + FormatHResult(hr);

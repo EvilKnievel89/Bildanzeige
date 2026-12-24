@@ -357,8 +357,9 @@ namespace
 const std::vector<FileType>& FileTypes()
 {
     // Die elf Formate, die jede Windows-Installation von sich aus dekodiert
-    // (dieselben, die FolderNavigator als Notnagel führt), und die fünf, die
-    // aus einer Erweiterung des Microsoft Store kommen. Letztere sind
+    // (dieselben, die FolderNavigator als Notnagel führt), dazu .tga, das die
+    // Anwendung selbst liest (TgaDecoder), und die fünf, die aus einer
+    // Erweiterung des Microsoft Store kommen. Letztere sind
     // gekennzeichnet, weil ihr Decoder angemeldet sein kann, ohne vorhanden zu
     // sein -- gefragt wird deshalb vor dem Vorhaken bei CanDecode, und wo die
     // Erweiterung fehlt, sagt es die Liste im Fenster.
@@ -385,6 +386,7 @@ const std::vector<FileType>& FileTypes()
         { L".jpg",  L"JPEG-Bild",    true,  false },
         { L".jxl",  L"JPEG XL-Bild", true,  true  },
         { L".png",  L"PNG-Bild",     true,  false },
+        { L".tga",  L"TGA-Bild",     true,  false },
         { L".tif",  L"TIFF-Bild",    true,  false },
         { L".tiff", L"TIFF-Bild",    true,  false },
         { L".webp", L"WebP-Bild",    true,  true  },

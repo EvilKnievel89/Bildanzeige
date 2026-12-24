@@ -74,7 +74,8 @@ Der Bildwechsel geht durch alle anzeigbaren Dateien desselben Ordners, sortiert
 wie im Explorer (`Bild2` vor `Bild10`). Am Anfang und am Ende wird der jeweilige
 Knopf grau — dort ist Schluss, es wird nicht umgelaufen. Welche Endungen dazu
 zählen, richtet sich nach den auf dem Rechner vorhandenen Decodern; ein
-nachinstalliertes Format erscheint dadurch von selbst mit in der Reihe. Die
+nachinstalliertes Format erscheint dadurch von selbst mit in der Reihe. Hinzu
+kommt `.tga`, das die Bildanzeige selbst liest. Die
 Ordnerliste entsteht beim Öffnen: eine inzwischen gelöschte Datei wird beim
 Weiterblättern stillschweigend übergangen.
 
@@ -87,6 +88,12 @@ Fall, welche Erweiterung gemeint ist und unter welcher Kennung sie im Store
 steht; nachinstalliert wird sie sofort mitbenutzt. Welche Decoder auf einem
 Rechner nicht nur eingetragen, sondern auch brauchbar sind, beantwortet
 `tools\pruefungen\pruefen.ps1 -Nur decoder`.
+
+**TGA (Targa)** kennt Windows gar nicht, auch nicht über den Store. Dafür
+steckt ein eigener Decoder in der Anwendung, der überall vorhanden ist:
+Echtfarben mit 15, 16, 24 und 32 Bit, Graustufen und Farbtabellen, jeweils mit
+und ohne RLE-Kompression. Ein Alphakanal gilt, wenn die Datei ihn als solchen
+ausweist.
 
 Fotos mit EXIF-Vermerk zur Orientierung werden von sich aus richtig herum
 gezeigt. Diese Lage ist der Ausgangspunkt, auf den ein späteres Drehen von Hand
@@ -186,10 +193,11 @@ festlegen …" führt deshalb auf direktem Weg zur richtigen Seite der
 Einstellungen. Wer die Bildanzeige später abmeldet und für eine Endung ihr
 Standard war, wird von Windows beim nächsten Doppelklick wieder gefragt.
 
-Zur Wahl stehen sechzehn Endungen: die elf, die jede Windows-Installation von
+Zur Wahl stehen siebzehn Endungen: die elf, die jede Windows-Installation von
 sich aus dekodiert (`.bmp`, `.dib`, `.gif`, `.ico`, `.jfif`, `.jpe`, `.jpeg`,
-`.jpg`, `.png`, `.tif`, `.tiff`), und die modernen Formate `.avif`, `.heic`,
-`.heif`, `.jxl` und `.webp`. Deren Decoder kommen aus Erweiterungen des
+`.jpg`, `.png`, `.tif`, `.tiff`), das selbst gelesene `.tga` und die modernen
+Formate `.avif`, `.heic`, `.heif`, `.jxl` und `.webp`. Die Decoder der letzten
+fünf kommen aus Erweiterungen des
 Microsoft Store, und angemeldet heißt bei ihnen nicht vorhanden — die
 Bildanzeige erzeugt sie deshalb beim Öffnen des Fensters einmal probeweise.
 Was sich erzeugen lässt, ist vorgehakt; hinter dem Rest steht „(Erweiterung
@@ -269,4 +277,6 @@ sämtlich aus [tools/](tools/) — `tools\mktestdaten.ps1` legt sie neu an:
 | `langsam.png` | 60000×2000 — 120 Megapixel Eingang, aber nur 34 MB Textur: dekodiert lange und braucht wenig Speicher. Das Fenster muss dabei ansprechbar bleiben und der Ladezustand erscheinen |
 | `riesig.jpg` | 8000×8000 — der umgekehrte Fall: 256 MB Textur. Zeigt, was vom Stillstand zwangsläufig übrigbleibt |
 | `ueberbreit.png` | 20000×400 — jenseits der Texturgrenze. Der Maßstab im Titel muss sich auf 20000 beziehen (4 %), nicht auf die verkleinerte Textur (5 %) |
+| `farben.tga` | 240×160, 24 Bit unkomprimiert, unterste Zeile zuerst — weißer Block oben **links**, Balken Rot, Grün, Blau. WIC hält die Datei für einen Mauszeiger |
+| `alpha.tga` | 240×160, 32 Bit mit RLE — derselbe Aufbau, die Balken werden nach unten hin durchsichtig |
 | `kaputt.png` | auf ein Fünftel abgeschnitten — WIC zeigt es trotzdem an; die Datei belegt, dass eine Beschädigung hier keinen Fehler ergibt |

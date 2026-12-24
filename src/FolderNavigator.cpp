@@ -7,6 +7,8 @@
 
 #include "FolderNavigator.h"
 
+#include "TgaDecoder.h"
+
 #include <shlwapi.h>
 
 #include <algorithm>
@@ -173,6 +175,10 @@ void FolderNavigator::EnsureExtensions(IWICImagingFactory* factory)
         for (const wchar_t* fallback : kFallbackExtensions)
             extensions_.emplace_back(fallback);
     }
+
+    // Das eine Format, das kein Decoder von Windows meldet, weil die Anwendung
+    // es selbst liest. Nach dem Notnagel, denn der fragt, ob die Liste leer ist.
+    AddExtensions(kTgaExtension);
 }
 
 void FolderNavigator::AddExtensions(const std::wstring& list)

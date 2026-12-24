@@ -11,7 +11,7 @@
 #     tools\mktestdaten.ps1 -Ziel C:\tmp\td -- schreibt woanders hin
 #
 # Die C++-Erzeuger werden dafür nach %TEMP% übersetzt; im Arbeitsbaum bleibt
-# nichts liegen. Alle vier schreiben in das laufende Verzeichnis, deshalb wird
+# nichts liegen. Alle fünf schreiben in das laufende Verzeichnis, deshalb wird
 # es für den Aufruf umgesetzt und danach zurückgenommen.
 
 param(
@@ -41,7 +41,7 @@ New-Item -ItemType Directory -Path $bau | Out-Null
 
 $vorher = (Get-Location).Path
 try {
-    foreach ($quelle in "mkgif.cpp", "mkordner.cpp", "mkgrenzen.cpp", "mklangsam.cpp") {
+    foreach ($quelle in "mkgif.cpp", "mkordner.cpp", "mkgrenzen.cpp", "mklangsam.cpp", "mktga.cpp") {
         $name = [System.IO.Path]::GetFileNameWithoutExtension($quelle)
         Write-Output ""
         Write-Output "== $quelle =="

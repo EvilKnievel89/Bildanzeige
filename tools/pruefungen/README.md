@@ -19,6 +19,7 @@ tools\pruefungen\pruefen.ps1 -Nur brechen,gifdaten
 | [gifdaten.cpp](gifdaten.cpp) | Was steht in einem GIF, und als welcher Typ? | Abschnitt 5 |
 | [ablegen.cpp](ablegen.cpp) | Hält die Pfadentnahme aus einem HDROP? | Abschnitt 6 |
 | [brechen.cpp](brechen.cpp) | Was nimmt WIC wirklich nicht mehr an? | Abschnitt 7 |
+| [tga.cpp](tga.cpp) | Liest der eigene Targa-Decoder richtig? | Abschnitt 3 |
 | [drucken.cpp](drucken.cpp) | Was kommt beim Drucken heraus? | Abschnitt 9 |
 
 ## Was sie heute sagen
@@ -61,8 +62,16 @@ Konsole und liefert die Pixel trotzdem. Wer im Hintergrund-Thread auf
 `WINCODEC_ERR_BADIMAGE` wartet, wartet lange — was den Fehlerweg wirklich
 auslöst, ist ein Pfad, der verschwindet.
 
-**drucken** — die einzige Prüfung, die Quellen der Anwendung mitübersetzt
-(`Printer.cpp`, `ImageDocument.cpp`, `Common.cpp`); dieselben Quellen tragen
+**tga** — 26 Fälle, alle richtig: Farbtiefen, alle vier Zeilen- und
+Spaltenrichtungen, Farbtabelle, RLE über das Zeilenende hinaus, die Bedeutung
+des vierten Kanals und Dateien, die keine Targas sind. Sie übersetzt
+`TgaDecoder.cpp` aus der Anwendung mit. Vorweg gibt sie dasselbe Targa
+unmittelbar an WIC: heraus kommt `0x88982F60`, „beschädigt", und nicht
+„Format unbekannt" — WIC hält es für einen Mauszeiger. Deshalb kommt der eigene
+Decoder zuerst an die Reihe.
+
+**drucken** — übersetzt ebenfalls Quellen der Anwendung mit (`Printer.cpp`,
+`ImageDocument.cpp`, `TgaDecoder.cpp`, `Common.cpp`); dieselben Quellen tragen
 auch die Seitenansicht. Sie rechnet mit genau der
 Funktion, die auch druckt: einen Weg, den man ohne Drucker nicht nachrechnen
 kann, mit einer nachgebauten Fassung zu prüfen wäre wertlos. Drei Befunde. Der

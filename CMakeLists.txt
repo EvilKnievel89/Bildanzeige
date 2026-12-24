@@ -25,6 +25,7 @@ add_executable(Bildanzeige WIN32
     src/Common.cpp
     src/MainWindow.cpp
     src/ImageDocument.cpp
+    src/TgaDecoder.cpp
     src/FolderNavigator.cpp
     src/DecodeWorker.cpp
     src/GifAnimator.cpp
