@@ -12,7 +12,18 @@ später](LICENSE) — freie Software, Ableitungen bleiben frei
 
 Voraussetzungen: Visual Studio 2022 (MSVC v143), Windows SDK, CMake ≥ 3.21, Ninja.
 
-Der Ninja-Generator braucht die MSVC-Umgebung, daher zuerst `vcvars64.bat`:
+Am einfachsten mit dem Skript, aus einer gewöhnlichen PowerShell:
+
+```powershell
+.\bauen.ps1
+```
+
+Es sucht die MSVC-Umgebung selbst, auch die der bloßen Build Tools.
+`-Konfiguration Debug` baut die Debug-Fassung, `-Neu` verwirft `build` und
+fängt von vorn an.
+
+Von Hand geht es ebenso. Der Ninja-Generator braucht die MSVC-Umgebung, daher
+zuerst `vcvars64.bat`:
 
 ```bat
 "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\vcvars64.bat"
